@@ -295,8 +295,9 @@ function el(tag, cls, html) { const n = document.createElement(tag); if (cls) n.
 
 /* ---------------- cards ---------------- */
 function card(item, list, idx) {
-  const b = el('button', 'card');
-  b.type = 'button';
+  const b = el(item.ext ? 'a' : 'button', 'card');
+  if (item.ext) { b.href = item.ext; b.target = '_blank'; b.rel = 'noopener'; }
+  else { b.type = 'button'; }
   b.dataset.i = String(item.i);
   b.setAttribute('aria-label', item.name);
   b.innerHTML =
@@ -319,7 +320,7 @@ function card(item, list, idx) {
   st.addEventListener('click', toggle);
   st.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') toggle(ev); });
   b.appendChild(st);
-  b.addEventListener('click', () => play(list, idx));
+  if (!item.ext) b.addEventListener('click', () => play(list, idx));
   return b;
 }
 
