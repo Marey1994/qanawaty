@@ -665,25 +665,26 @@ document.addEventListener('keydown', (e) => {
 
 /* ---------------- boot ---------------- */
 renderTV();
-const hash = location.hash.replace(/^#/, '');
-if (hash) {
+function bootFromHash() {
+  const hash = location.hash.replace(/^#/, '');
+  if (!hash) return;
   const params = {};
   hash.split('&').forEach((kv) => { const p = kv.split('='); params[p[0]] = decodeURIComponent(p[1] || ''); });
-  if (params.r) {
-    $('nameInput').value = myName();
-    setTab('live');
-    joinRoom(params.r.toUpperCase());
-    if (params.c) {
-      const all = DATA.channels.concat(DATA.radio);
-      const target = all.filter((x) => String(x.i) === String(params.c))[0];
-      if (target) {
-        const list = DATA.channels.indexOf(target) > -1 ? DATA.channels : DATA.radio;
-        play(list, list.indexOf(target));
-        updateRoomNow(target);
-      }
+  if (!params.r) return;
+  $('nameInput').value = myName();
+  setTab('live');
+  joinRoom(params.r.toUpperCase());
+  if (params.c) {
+    const all = DATA.channels.concat(DATA.radio);
+    const target = all.filter((x) => String(x.i) === String(params.c))[0];
+    if (target) {
+      const list = DATA.channels.indexOf(target) > -1 ? DATA.channels : DATA.radio;
+      play(list, list.indexOf(target));
+      updateRoomNow(target);
     }
   }
 }
+if (document.readyState === 'complete') { bootFromHash(); } else { window.addEventListener('load', bootFromHash); }
 </script>
 </body>
  </html>
