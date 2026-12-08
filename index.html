@@ -173,6 +173,29 @@
   }
   footer { padding: 18px 16px 30px; color: var(--dim); font-size: 11.5px; line-height: 1.9; text-align: center; }
   footer b { color: #b9c6d4; font-weight: 600; }
+  /* ---------- voice ---------- */
+  .voice { margin-top: 12px; }
+  .vmsg { margin-top: 8px; font-size: 12.5px; line-height: 1.55; color: #ffb9ae; background: #2a1210; border: 1px solid #4d2019; border-radius: 10px; padding: 8px 10px; }
+  .vpeer { margin-top: 8px; font-size: 12px; color: var(--dim); }
+  #shareInput { direction: ltr; text-align: left; font-size: 12px; }
+  #voiceAudio { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
+  .btn.micon { border-color: var(--live); color: var(--live); }
+  .btn.micon::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--live); margin-left: 6px; vertical-align: middle; }
+  /* ---------- room drawer inside the player ---------- */
+  .pdrawer { position: absolute; inset-inline-end: 0; top: 0; bottom: 0; width: min(400px, 100%);
+    background: #05090d; border-inline-start: 1px solid var(--line); z-index: 8;
+    display: flex; flex-direction: column; box-shadow: -18px 0 40px rgba(0,0,0,.5); }
+  .pdrawer[hidden] { display: none; }
+  .pdhead { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  .pdhead b { font-size: 14.5px; }
+  .pdbody { overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+  .pdbody .panel { padding: 14px; }
+  .roleline { margin-top: 10px; font-size: 12px; line-height: 1.6; color: #cfe3ff; background: #0d1a26;
+    border: 1px solid #1d3145; border-radius: 10px; padding: 8px 10px; }
+  @media (max-width: 700px) {
+    .pdrawer { inset: auto 0 0 0; width: 100%; max-height: 66vh; border-inline-start: 0;
+      border-top: 1px solid var(--line); border-radius: 16px 16px 0 0; box-shadow: 0 -18px 40px rgba(0,0,0,.55); }
+  }
 </style>
 </head>
 <body>
@@ -220,7 +243,7 @@
 
   <section id="view-live" hidden>
     <div class="roomwrap">
-      <div class="panel">
+      <div class="panel" id="roomPanel">
         <h3>اتفرجوا مع بعض</h3>
         <p>اعمل غرفة، وابعت اللينك لصاحبك. اللي يفتح اللينك بيدخل الغرفة أوتوماتيك، وتشوفوا نفس القناة في نفس الوقت، ومعاكم شات.</p>
         <div id="roomStart">
@@ -234,7 +257,15 @@
         <div id="roomActive" hidden>
           <div class="code" id="roomCode">-----</div>
           <div class="field"><input id="shareInput" readonly><button class="btn" id="copyBtn">نسخ</button></div>
+          <button class="btn wide" id="shareBtn" style="margin-top:8px">شير اللينك</button>
+          <div class="roleline" id="roleLine" hidden></div>
           <div class="status" id="roomStatus"><i></i><span>جاهز</span></div>
+          <div class="voice">
+            <button class="btn wide" id="micBtn" aria-pressed="false">شغّل الميكروفون</button>
+            <div class="vpeer" id="voicePeer" hidden></div>
+            <div class="vmsg" id="voiceMsg" hidden></div>
+            <div id="voiceAudio"></div>
+          </div>
           <div style="margin-top:12px" id="nowRow" hidden>
             <div class="s" style="font-size:12px;color:var(--dim);margin-bottom:6px">القناة اللي بتتفرجوا عليها</div>
             <button class="btn wide" id="roomNow">—</button>
@@ -274,7 +305,7 @@
     <button class="pbtn" id="backBtn">رجوع</button>
     <div class="pname"><img id="pLogo" alt="" src=""><span id="pName">—</span></div>
     <div class="grow"></div>
-    <button class="pbtn" id="partyBtn">غرفة</button>
+    <button class="pbtn" id="partyBtn">اتفرجوا مع بعض</button>
     <button class="pbtn gold" id="fsBtn">تكبير</button>
   </div>
   <div class="stage"><div class="frame" id="frame"></div></div>
@@ -284,6 +315,10 @@
     <div class="s" id="pHint">بث رسمي مجاني من يوتيوب</div>
   </div>
   <div class="others" id="others"></div>
+  <div class="pdrawer" id="pDrawer" hidden>
+    <div class="pdhead"><b>اتفرجوا مع بعض</b><div class="grow"></div><button class="pbtn" id="pdClose">اقفل</button></div>
+    <div class="pdbody" id="pDrawerBody"></div>
+  </div>
 </div>
 
 <script>
@@ -444,6 +479,7 @@ function play(list, idx) {
   $('frame').innerHTML = '<iframe src="' + src + '" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
   renderOthers(c);
   if (party.role) { if (party.role === 'host') partySend({ k: 'ch', id: c.i }); updateRoomNow(c); }
+  if ($('shareInput') && party.code) $('shareInput').value = shareLink();
   document.body.style.overflow = 'hidden';
   $('backBtn').focus();
 }
@@ -464,6 +500,7 @@ function renderOthers(c) {
   box.hidden = !all.length;
 }
 function closePlayer() {
+  closeDrawer();
   $('player').hidden = true;
   $('frame').innerHTML = '';
   document.body.style.overflow = '';
@@ -530,8 +567,16 @@ function showRoom() {
   $('roomBtn').setAttribute('aria-pressed', 'true');
   $('roomCode').textContent = party.code;
   $('shareInput').value = shareLink();
+  const rl = $('roleLine');
+  if (rl) {
+    rl.hidden = false;
+    rl.textContent = party.role === 'host'
+      ? 'أنت صاحب الغرفة: أي قناة بتفتحها بتوصل لصاحبك أوتوماتيك، واللينك بياخده على نفس القناة.'
+      : 'أنت بتتابع صاحب الغرفة: القناة بتتغير معاه لوحده.';
+  }
 }
 function hideRoom() {
+  try { stopMic(); } catch (e) {}
   $('roomStart').hidden = false;
   $('roomActive').hidden = true;
   $('chatPanel').hidden = true;
@@ -545,20 +590,28 @@ function shareLink() {
   return base + '#r=' + party.code + (c ? '&c=' + c.i : '');
 }
 function hostRoom() {
-  if (typeof window.Peer !== 'function') {
-    setStatus('بنجهّز الغرفة...', false);
-    loadPeer((ok) => ok ? hostRoom() : setStatus('مكتبة الغرفة مش اتحمّلت — جرب تاني أو افتح اللينك في كروم', false));
+  if (party.role === 'host' && party.code) {
+    showRoom();
+    if (!party.peer) connectHost();
     return;
   }
   party.role = 'host';
   party.code = partyCode();
-  party.name = myName();
+  party.name = (store.get('qn.name', '') || '').trim() || 'صاحب الغرفة';
   showRoom();
   setStatus('بنجهّز الغرفة...', false);
+  connectHost();
+}
+function connectHost() {
+  if (typeof window.Peer !== 'function') {
+    loadPeer((ok) => ok ? connectHost() : setStatus('مكتبة الغرفة مش اتحمّلت — جرب تاني أو افتح اللينك في كروم', false));
+    return;
+  }
   try {
     party.peer = new Peer(PREFIX + party.code, { debug: 0 });
     party.peer.on('open', () => setStatus('الغرفة جاهزة — ابعت اللينك', true));
     party.peer.on('connection', (c) => { party.conn = c; wire(c); });
+    party.peer.on('call', answerCall);
     party.peer.on('error', (e) => {
       const m = e && e.type;
       setStatus(m === 'unavailable-id' ? 'الرقم ده مستخدم — اعمل غرفة تانية'
@@ -567,9 +620,8 @@ function hostRoom() {
   } catch (e) { setStatus('المتصفح مش بيدعم الاتصال المباشر', false); }
 }
 function joinRoom(code) {
-  if (typeof window.Peer !== 'function') {
-    setStatus('بنجهّز الغرفة...', false);
-    loadPeer((ok) => ok ? joinRoom(code) : setStatus('مكتبة الغرفة مش اتحمّلت — جرب تاني أو افتح اللينك في كروم', false));
+  if (party.role === 'guest' && party.code === code && party.peer) {
+    showRoom();
     return;
   }
   party.role = 'guest';
@@ -577,10 +629,18 @@ function joinRoom(code) {
   party.name = myName();
   showRoom();
   setStatus('بنحاول نوصل للغرفة...', false);
+  connectJoin();
+}
+function connectJoin() {
+  if (typeof window.Peer !== 'function') {
+    loadPeer((ok) => ok ? connectJoin() : setStatus('مكتبة الغرفة مش اتحمّلت — جرب تاني أو افتح اللينك في كروم', false));
+    return;
+  }
   try {
     party.peer = new Peer(undefined, { debug: 0 });
+    party.peer.on('call', answerCall);
     party.peer.on('open', () => {
-      const c = party.peer.connect(PREFIX + code, { reliable: true });
+      const c = party.peer.connect(PREFIX + party.code, { reliable: true });
       party.conn = c;
       wire(c);
     });
@@ -590,6 +650,7 @@ function joinRoom(code) {
 function wire(c) {
   c.on('open', () => {
     partySend({ k: 'hi', name: party.name });
+    if (voice.on) callPeer(c.peer);
     setStatus(party.role === 'host' ? 'حد دخل الغرفة' : 'متصل بالغرفة', true);
   });
   c.on('data', onMsg);
@@ -605,6 +666,7 @@ function onMsg(m) {
     return;
   }
   if (m.k === 'chat') { addMsg(m.name, m.text, false); return; }
+  if (m.k === 'voice') { peerVoice(!!m.on); return; }
   if (m.k === 'ch') {
     if (party.role !== 'guest') return;
     const all = DATA.channels.concat(DATA.radio);
@@ -669,6 +731,7 @@ $('leaveRoom').addEventListener('click', () => {
   try { if (party.conn) party.conn.close(); if (party.peer) party.peer.destroy(); } catch (e) {}
   party.role = null; party.code = null; party.conn = null; party.peer = null;
   hideRoom();
+  closeDrawer();
 });
 $('copyBtn').addEventListener('click', () => {
   const inp = $('shareInput');
@@ -676,13 +739,164 @@ $('copyBtn').addEventListener('click', () => {
     navigator.clipboard.writeText(inp.value).then(() => { $('copyBtn').textContent = 'اتنسخ'; setTimeout(() => $('copyBtn').textContent = 'نسخ', 1600); }, () => inp.select());
   } else { inp.select(); }
 });
+$('shareBtn').addEventListener('click', () => {
+  const url = shareLink();
+  if (navigator.share) {
+    navigator.share({ title: 'قنواتي', text: 'اتفرج معايا على نفس القناة', url: url }).catch(() => {});
+  } else {
+    $('copyBtn').click();
+  }
+});
 $('sendBtn').addEventListener('click', sendChat);
 $('chatInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') sendChat(); });
-$('partyBtn').addEventListener('click', () => { closePlayer(); setTab('live'); });
+$('partyBtn').addEventListener('click', () => { roomFromPlayer(); });
+$('pdClose').addEventListener('click', () => { closeDrawer(); });
 $('backBtn').addEventListener('click', closePlayer);
 $('fsBtn').addEventListener('click', openFullscreen);
 $('q').addEventListener('input', renderTV);
 $('qr').addEventListener('input', renderRadio);
+
+/* ---------------- room inside the player ---------------- */
+function openDrawer() {
+  const body = $('pDrawerBody');
+  if (!body || !$('roomPanel')) return;
+  if (!body.contains($('roomPanel'))) { body.appendChild($('roomPanel')); }
+  if ($('chatPanel') && !body.contains($('chatPanel'))) { body.appendChild($('chatPanel')); }
+  $('pDrawer').hidden = false;
+  $('partyBtn').setAttribute('aria-pressed', 'true');
+}
+function closeDrawer() {
+  const d = $('pDrawer');
+  if (!d) return;
+  const wrap = document.querySelector('.roomwrap');
+  if (wrap && $('roomPanel') && !wrap.contains($('roomPanel'))) {
+    wrap.appendChild($('roomPanel'));
+    if ($('chatPanel')) wrap.appendChild($('chatPanel'));
+  }
+  d.hidden = true;
+  $('partyBtn').setAttribute('aria-pressed', 'false');
+}
+function roomFromPlayer() {
+  openDrawer();
+  if (party.role) return;
+  hostRoom();
+}
+
+/* ---------------- voice ---------------- */
+const voice = { on: false, stream: null, calls: {} };
+
+function micLabel() {
+  const b = $('micBtn');
+  if (!b) return;
+  b.textContent = voice.on ? 'الميكروفون شغال — دوس للكتم' : 'شغّل الميكروفون';
+  b.setAttribute('aria-pressed', voice.on ? 'true' : 'false');
+  b.classList.toggle('micon', voice.on);
+}
+function vmsg(t) {
+  const d = $('voiceMsg');
+  if (!d) return;
+  if (!t) { d.hidden = true; d.textContent = ''; return; }
+  d.hidden = false;
+  d.textContent = t;
+}
+function peerVoice(on) {
+  const d = $('voicePeer');
+  if (!d) return;
+  d.hidden = false;
+  d.textContent = on ? 'صاحبك فتح الميكروفون' : 'صاحبك كتم الميكروفون';
+}
+function micErrorText(e) {
+  const n = (e && (e.name || e.code)) || '';
+  if (n === 'NotAllowedError' || n === 'PermissionDeniedError' || n === 'SecurityError')
+    return 'المتصفح رفض إذن الميكروفون. اضغط على علامة القفل جنب عنوان الموقع، اسمح للميكروفون، وجرب تاني.';
+  if (n === 'NotFoundError' || n === 'DevicesNotFoundError')
+    return 'مفيش ميكروفون في الجهاز ده.';
+  if (n === 'NotReadableError' || n === 'TrackStartError')
+    return 'الميكروفون مشغول بتطبيق تاني. اقفله وجرب تاني.';
+  if (n === 'OverconstrainedError' || n === 'ConstraintNotSatisfiedError')
+    return 'الميكروفون في الجهاز ده مش مدعوم من المتصفح.';
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia)
+    return 'المتصفح ده مش بيدعم الميكروفون. افتح اللينك في كروم.';
+  return 'مش قادر أشغّل الميكروفون. جرب تاني.';
+}
+function remoteAudio(peerId, stream) {
+  const box = $('voiceAudio');
+  if (!box) return;
+  let a = document.getElementById('va-' + peerId);
+  if (!a) {
+    a = document.createElement('audio');
+    a.id = 'va-' + peerId;
+    a.autoplay = true;
+    a.setAttribute('playsinline', '');
+    box.appendChild(a);
+  }
+  a.srcObject = stream;
+  const p = a.play();
+  if (p && p.catch) p.catch(() => {
+    vmsg('الصوت واصل بس المتصفح مانعه. دوس هنا لتشغيل الصوت.');
+    const d = $('voiceMsg');
+    d.onclick = () => {
+      document.querySelectorAll('#voiceAudio audio').forEach((x) => x.play());
+      vmsg('');
+    };
+  });
+}
+function dropAudio(peerId) {
+  const a = document.getElementById('va-' + peerId);
+  if (a) { try { a.srcObject = null; } catch (e) {} a.remove(); }
+}
+function answerCall(call) {
+  try { call.answer(); } catch (e) {}
+  call.on('stream', (st) => remoteAudio(call.peer, st));
+  call.on('close', () => dropAudio(call.peer));
+  call.on('error', () => dropAudio(call.peer));
+}
+function callPeer(peerId) {
+  if (!voice.on || !voice.stream || !party.peer || !peerId) return;
+  if (voice.calls[peerId]) return;
+  try {
+    const c = party.peer.call(peerId, voice.stream);
+    if (!c) return;
+    voice.calls[peerId] = c;
+    c.on('close', () => { delete voice.calls[peerId]; });
+    c.on('error', () => { delete voice.calls[peerId]; });
+  } catch (e) {}
+}
+function stopMic() {
+  const was = voice.on;
+  voice.on = false;
+  if (voice.stream) { voice.stream.getTracks().forEach((t) => { try { t.stop(); } catch (e) {} }); voice.stream = null; }
+  Object.keys(voice.calls).forEach((k) => { try { voice.calls[k].close(); } catch (e) {} });
+  voice.calls = {};
+  micLabel();
+  if (was) partySend({ k: 'voice', on: false });
+}
+function toggleMic() {
+  if (voice.on) { stopMic(); vmsg(''); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { vmsg(micErrorText()); return; }
+  const b = $('micBtn');
+  b.disabled = true;
+  vmsg('');
+  navigator.mediaDevices.getUserMedia({
+    audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+    video: false
+  }).then((stream) => {
+    b.disabled = false;
+    voice.stream = stream;
+    voice.on = true;
+    micLabel();
+    vmsg('');
+    partySend({ k: 'voice', on: true });
+    if (party.conn && party.conn.peer) callPeer(party.conn.peer);
+  }).catch((e) => {
+    b.disabled = false;
+    voice.on = false;
+    micLabel();
+    vmsg(micErrorText(e));
+  });
+}
+if ($('micBtn')) $('micBtn').addEventListener('click', toggleMic);
+window.addEventListener('pagehide', () => { try { stopMic(); } catch (e) {} });
 
 /* ---------------- remote keys ---------------- */
 document.addEventListener('keydown', (e) => {
@@ -720,6 +934,7 @@ function bootFromHash() {
   $('nameInput').value = myName();
   setTab('live');
   joinRoom(params.r.toUpperCase());
+  openDrawer();
   if (params.c) {
     const all = DATA.channels.concat(DATA.radio);
     const target = all.filter((x) => String(x.i) === String(params.c))[0];
@@ -731,6 +946,7 @@ function bootFromHash() {
   }
 }
 if (document.readyState === 'complete') { bootFromHash(); } else { window.addEventListener('load', bootFromHash); }
+window.addEventListener('hashchange', bootFromHash);
 </script>
 <script>
 (function () {
