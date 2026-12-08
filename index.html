@@ -522,8 +522,10 @@ function parseM3U(text) {
   }
   return out.filter((x) => x.url && /\.m3u8?(\?|$)/i.test(x.url) === true || (x.url && x.url.indexOf('http') === 0));
 }
+let subSrcMemory = '';
 function saveSub(list, src) {
-  try { localStorage.setItem('qn.sub', JSON.stringify({ src: src || '', list: list })); } catch (e) {}
+  subSrcMemory = src || '';
+  try { localStorage.setItem('qn.sub', JSON.stringify({ list: list })); } catch (e) {}
   renderSub(list);
 }
 function renderSub(list) {
@@ -534,8 +536,9 @@ function renderSub(list) {
   if (!list || !list.length) { if (clr) clr.hidden = true; return; }
   if (clr) clr.hidden = false;
   list.forEach((it, k) => {
-    const b = el('button', null, it.name);
+    const b = document.createElement('button');
     b.type = 'button';
+    b.textContent = String(it.name || 'قناة').slice(0, 60);
     b.addEventListener('click', () => {
       play([{ i: 'sub' + k, name: it.name, cat: 'اشتراكي', kind: 'tv', hls: it.url }], 0);
     });
@@ -572,7 +575,7 @@ if ($('m3uLoad')) {
   $('m3uClear').addEventListener('click', () => { try { localStorage.removeItem('qn.sub'); } catch (e) {} $('m3uUrl').value = ''; renderSub([]); m3uMsg(''); });
   try {
     const saved = JSON.parse(localStorage.getItem('qn.sub') || 'null');
-    if (saved && saved.list) { $('m3uUrl').value = saved.src === 'file' ? '' : (saved.src || ''); renderSub(saved.list); }
+    if (saved && saved.list) { $('m3uUrl').value = subSrcMemory; renderSub(saved.list); }
   } catch (e) {}
 }
 
@@ -729,6 +732,7 @@ function renderOthers(c) {
 }
 function closePlayer() {
   closeDrawer();
+  try { stopMic(); } catch (e) {}
   clearPlayer();
   $('player').hidden = true;
   $('frame').innerHTML = '';
@@ -883,18 +887,18 @@ function wire(c) {
     setStatus(party.role === 'host' ? 'حد دخل الغرفة' : 'متصل بالغرفة', true);
   });
   c.on('data', onMsg);
-  c.on('close', () => setStatus('انقطع الاتصال', false));
-  c.on('error', () => setStatus('خطأ في الاتصال', false));
+  c.on('close', () => { setStatus('انقطع الاتصال', false); try { stopMic(); } catch (e) {} });
+  c.on('error', () => { setStatus('خطأ في الاتصال', false); try { stopMic(); } catch (e) {} });
 }
 function onMsg(m) {
   if (!m || !m.k) return;
   if (m.k === 'hi') {
-    party.peerName = m.name || 'صاحبك';
+    party.peerName = String(m.name || 'صاحبك').slice(0, 40);
     setStatus((party.role === 'host' ? 'متصل: ' : 'متصل بالغرفة — ') + party.peerName, true);
     if (party.role === 'host' && current) partySend({ k: 'ch', id: current.list[current.idx].i });
     return;
   }
-  if (m.k === 'chat') { addMsg(m.name, m.text, false); return; }
+  if (m.k === 'chat') { addMsg(String(m.name || '').slice(0, 40), String(m.text || '').slice(0, 500), false); return; }
   if (m.k === 'voice') { peerVoice(!!m.on); return; }
   if (m.k === 'ch') {
     if (party.role !== 'guest') return;
@@ -932,14 +936,19 @@ function updateRoomNow(c) {
 }
 function addMsg(who, text, mine) {
   const box = $('chat');
-  const d = el('div', 'msg' + (mine ? ' me' : ''));
-  d.innerHTML = '<span class="who">' + (mine ? party.name : (who || party.peerName || 'صاحبك')) + '</span>' + text;
+  const d = document.createElement('div');
+  d.className = 'msg' + (mine ? ' me' : '');
+  const w = document.createElement('span');
+  w.className = 'who';
+  w.textContent = String((mine ? party.name : (who || party.peerName || 'صاحبك')) || 'صاحبك').slice(0, 40);
+  d.appendChild(w);
+  d.appendChild(document.createTextNode(String(text == null ? '' : text).slice(0, 500)));
   box.appendChild(d);
   box.scrollTop = box.scrollHeight;
 }
 function sendChat() {
   const inp = $('chatInput');
-  const t = (inp.value || '').trim();
+  const t = (inp.value || '').trim().slice(0, 500);
   if (!t) return;
   addMsg(party.name, t, true);
   partySend({ k: 'chat', name: party.name, text: t });
@@ -1031,6 +1040,7 @@ function roomFromPlayer() {
 
 /* ---------------- voice ---------------- */
 const voice = { on: false, stream: null, calls: {} };
+let micGen = 0;
 
 function micLabel() {
   const b = $('micBtn');
@@ -1110,6 +1120,7 @@ function callPeer(peerId) {
   } catch (e) {}
 }
 function stopMic() {
+  micGen++;
   const was = voice.on;
   voice.on = false;
   if (voice.stream) { voice.stream.getTracks().forEach((t) => { try { t.stop(); } catch (e) {} }); voice.stream = null; }
@@ -1124,11 +1135,16 @@ function toggleMic() {
   const b = $('micBtn');
   b.disabled = true;
   vmsg('');
+  const gen = ++micGen;
   navigator.mediaDevices.getUserMedia({
     audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
     video: false
   }).then((stream) => {
     b.disabled = false;
+    if (gen !== micGen || !party.role || !party.peer) {
+      stream.getTracks().forEach((t) => { try { t.stop(); } catch (e) {} });
+      return;
+    }
     voice.stream = stream;
     voice.on = true;
     micLabel();
