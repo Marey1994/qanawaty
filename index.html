@@ -196,9 +196,31 @@
     .pdrawer { inset: auto 0 0 0; width: 100%; max-height: 66vh; border-inline-start: 0;
       border-top: 1px solid var(--line); border-radius: 16px 16px 0 0; box-shadow: 0 -18px 40px rgba(0,0,0,.55); }
   }
+  /* ---------- player fallback + banners ---------- */
+  .vfall { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 10px; text-align: center; padding: 18px; background: rgba(4,7,10,.94); }
+  .vfall[hidden] { display: none; }
+  .vfall .vt { font-size: 15px; font-weight: 800; }
+  .vfall .vs { font-size: 12.5px; color: var(--dim); line-height: 1.7; max-width: 420px; }
+  .vfall .vrow { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 4px; }
+  .wvbanner { background: #2a1d05; border-bottom: 1px solid #5b4310; color: #ffdf9e; padding: 9px 12px;
+    font-size: 12.5px; line-height: 1.7; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .wvbanner[hidden] { display: none; }
+  .wvbanner .grow { flex: 1 1 160px; }
+  .wvbanner button { font: inherit; font-size: 12px; font-weight: 700; padding: 7px 11px; border-radius: 9px;
+    border: 1px solid #8a6a1d; background: #3a2a08; color: #ffdf9e; cursor: pointer; }
+  .linklist { display: flex; flex-direction: column; gap: 10px; padding: 0 14px; }
+  .subgrid { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); margin-top: 10px; }
+  .subgrid button { font: inherit; font-size: 12.5px; text-align: right; padding: 10px; border-radius: 10px;
+    border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
 </style>
 </head>
 <body>
+<div class="wvbanner" id="wvBanner" hidden>
+  <span class="grow">أنت فاتح اللينك جوه متصفح تطبيق (واتساب/فيسبوك/انستجرام). يوتيوب غالباً مش هيشتغل هنا — افتح اللينك في كروم.</span>
+  <button id="wvOpen">افتح في كروم</button>
+  <button id="wvCopy">انسخ اللينك</button>
+</div>
 
 <header class="top">
   <div class="brandrow">
@@ -286,11 +308,20 @@
 
   <section id="view-links" hidden>
     <div class="roomwrap">
+      <div class="panel" id="mySubPanel">
+        <h3>اشتراكي</h3>
+        <p>حط لينك الـm3u بتاع اشتراكك، أو استورد ملف m3u من جهازك. اللينك والقنوات بيتخزنوا على جهازك بس، ومش بيتبعتوا لأي سيرفر عندنا.</p>
+        <div class="field"><input id="m3uUrl" placeholder="https://example.com/playlist.m3u" dir="ltr" autocomplete="off"><button class="btn" id="m3uLoad">حمّل</button></div>
+        <div class="field" style="margin-top:8px"><input id="m3uFile" type="file" accept=".m3u,.m3u8,text/plain"></div>
+        <div class="vmsg" id="m3uMsg" hidden></div>
+        <div class="subgrid" id="m3uList"></div>
+        <button class="btn" id="m3uClear" style="margin-top:10px" hidden>امسح الاشتراك من الجهاز</button>
+      </div>
       <div class="panel">
         <h3>عندي اشتراك</h3>
         <p>دي لينكات الخدمات نفسها. التطبيق مش بيبث حاجة منها، بيفتحها عند صاحبها في تاب جديد. الاشتراك بيتعمل عند الخدمة نفسها.</p>
       </div>
-      <div id="links"><a class="linkcard" href="https://shahid.mbc.net" target="_blank" rel="noopener"><div class="ic">▶</div><div class="grow"><div class="lt">شاهد VIP</div><div class="ls">مسلسلات وأفلام ورياضة — اشتراك من شاهد</div></div><div class="go">↗</div></a><a class="linkcard" href="https://www.netflix.com" target="_blank" rel="noopener"><div class="ic">N</div><div class="grow"><div class="lt">نتفليكس</div><div class="ls">أفلام ومسلسلات — اشتراك من نتفليكس</div></div><div class="go">↗</div></a><a class="linkcard" href="https://www.osnplus.com" target="_blank" rel="noopener"><div class="ic">O</div><div class="grow"><div class="lt">OSN+</div><div class="ls">أفلام ومسلسلات — اشتراك من OSN</div></div><div class="go">↗</div></a><a class="linkcard" href="https://www.tod.tv" target="_blank" rel="noopener"><div class="ic">T</div><div class="grow"><div class="lt">TOD</div><div class="ls">رياضة وأفلام — اشتراك من TOD</div></div><div class="go">↗</div></a><a class="linkcard" href="https://www.youtube.com" target="_blank" rel="noopener"><div class="ic">Y</div><div class="grow"><div class="lt">يوتيوب</div><div class="ls">القنوات الرسمية على يوتيوب</div></div><div class="go">↗</div></a></div>
+      <div id="links"><section class="sec"><div class="sechead"><h2>اشتراك مدفوع</h2><span class="cnt">4</span><div class="bar"></div></div><div class="linklist"><a class="linkcard" href="https://shahid.mbc.net" target="_blank" rel="noopener"><div class="ic">▶</div><div class="grow"><div class="lt">شاهد VIP</div><div class="ls">مسلسلات وأفلام ورياضة — اشتراك من شاهد</div></div><div class="go">↗</div></a><a class="linkcard" href="https://www.netflix.com" target="_blank" rel="noopener"><div class="ic">N</div><div class="grow"><div class="lt">نتفليكس</div><div class="ls">أفلام ومسلسلات — اشتراك من نتفليكس</div></div><div class="go">↗</div></a><a class="linkcard" href="https://www.osnplus.com" target="_blank" rel="noopener"><div class="ic">O</div><div class="grow"><div class="lt">OSN+</div><div class="ls">أفلام ومسلسلات — اشتراك من OSN</div></div><div class="go">↗</div></a><a class="linkcard" href="https://www.tod.tv" target="_blank" rel="noopener"><div class="ic">T</div><div class="grow"><div class="lt">TOD</div><div class="ls">رياضة وأفلام — اشتراك من TOD</div></div><div class="go">↗</div></a></div></section><section class="sec"><div class="sechead"><h2>منصات مجانية</h2><span class="cnt">9</span><div class="bar"></div></div><div class="linklist"><a class="linkcard" href="https://www.youtube.com" target="_blank" rel="noopener"><div class="ic">Y</div><div class="grow"><div class="lt">يوتيوب</div><div class="ls">القنوات الرسمية والبث المباشر المجاني</div></div><div class="go">↗</div></a><a class="linkcard" href="https://shahid.mbc.net/ar/free" target="_blank" rel="noopener"><div class="ic">ش</div><div class="grow"><div class="lt">شاهد المجاني</div><div class="ls">مسلسلات وأفلام مجانية على شاهد</div></div><div class="go">↗</div></a><a class="linkcard" href="https://www.dailymotion.com" target="_blank" rel="noopener"><div class="ic">d</div><div class="grow"><div class="lt">دايلي موشن</div><div class="ls">فيديوهات وبث مباشر مجاني</div></div><div class="go">↗</div></a><a class="linkcard" href="https://vimeo.com" target="_blank" rel="noopener"><div class="ic">V</div><div class="grow"><div class="lt">فيميو</div><div class="ls">فيديوهات مجانية</div></div><div class="go">↗</div></a><a class="linkcard" href="https://www.twitch.tv" target="_blank" rel="noopener"><div class="ic">T</div><div class="grow"><div class="lt">تويتش</div><div class="ls">بث مباشر مجاني للألعاب والرياضة</div></div><div class="go">↗</div></a><a class="linkcard" href="https://www.aljazeera.net/live" target="_blank" rel="noopener"><div class="ic">ج</div><div class="grow"><div class="lt">الجزيرة</div><div class="ls">البث المباشر من موقع الجزيرة</div></div><div class="go">↗</div></a><a class="linkcard" href="https://www.dw.com/ar/live-tv/channel-arabic" target="_blank" rel="noopener"><div class="ic">D</div><div class="grow"><div class="lt">DW عربية</div><div class="ls">البث المباشر من موقع DW</div></div><div class="go">↗</div></a><a class="linkcard" href="https://www.france24.com/ar/live" target="_blank" rel="noopener"><div class="ic">F</div><div class="grow"><div class="lt">فرانس 24</div><div class="ls">البث المباشر من موقع فرانس 24</div></div><div class="go">↗</div></a><a class="linkcard" href="https://www.skynewsarabia.com/live" target="_blank" rel="noopener"><div class="ic">S</div><div class="grow"><div class="lt">سكاي نيوز عربية</div><div class="ls">البث المباشر من موقع سكاي نيوز</div></div><div class="go">↗</div></a></div></section></div>
     </div>
   </section>
 </main>
@@ -308,7 +339,16 @@
     <button class="pbtn" id="partyBtn">اتفرجوا مع بعض</button>
     <button class="pbtn gold" id="fsBtn">تكبير</button>
   </div>
-  <div class="stage"><div class="frame" id="frame"></div></div>
+  <div class="stage"><div class="frame" id="frame">
+    <div class="vfall" id="vFall" hidden>
+      <div class="vt" id="vFallTitle">الفيديو مش شغال</div>
+      <div class="vs" id="vFallMsg">جرّب تفتح القناة على يوتيوب أو في متصفح كروم.</div>
+      <div class="vrow">
+        <a class="pbtn gold" id="vYt" target="_blank" rel="noopener" href="#">افتح على يوتيوب</a>
+        <button class="pbtn" id="vChrome">افتح في كروم</button>
+      </div>
+    </div>
+  </div></div>
   <div class="pinfo">
     <div class="t" id="pTitle">—</div>
     <div class="grow"></div>
@@ -322,7 +362,7 @@
 </div>
 
 <script>
-const DATA = {"channels":[{"i":0,"name":"القاهرة الإخبارية","cat":"أخبار","vid":"6dcQ5sh99YQ","ch":"UCktyejXTxWaKfrgp1Oq7CMQ","kind":"tv"},{"i":1,"name":"القاهرة والناس","cat":"أخبار","vid":"ENOR_-SUZkA","ch":"UCzWdc0aUo0IDk5ysLrt04hw","kind":"tv"},{"i":2,"name":"الجزيرة","cat":"أخبار","vid":"FelGGahCbS8","ch":"UCfiwzLy-8yKzIbsmZTzxDgw","kind":"tv"},{"i":3,"name":"الجزيرة مباشر","cat":"أخبار","vid":"N8xxOD0nT1Y","ch":"UCfiwzLy-8yKzIbsmZTzxDgw","kind":"tv"},{"i":4,"name":"العربية","cat":"أخبار","vid":"n7eQejkXbnM","ch":"UCahpxixMCwoANAftn6IxkTg","kind":"tv"},{"i":5,"name":"الحدث","cat":"أخبار","vid":"au8t81S0tag","ch":"UCrj5BGAhtWxDfqbza9T9hqA","kind":"tv"},{"i":6,"name":"سكاي نيوز عربية","cat":"أخبار","vid":"ppgTP8xQQsM","ch":"UCIJXOvggjKtCagMfxvcCzAA","kind":"tv"},{"i":7,"name":"الميادين مباشر","cat":"أخبار","vid":"oIuWBQeglfs","ch":"UCO-kV7ZFOiKwcP2U0h4aEbA","kind":"tv"},{"i":8,"name":"الغد","cat":"أخبار","vid":"znJ65fwxiFI","ch":"UCH4UNKBHSNwstan99YDoCVg","kind":"tv"},{"i":9,"name":"العربي","cat":"أخبار","vid":"e2RgSa1Wt5o","ch":"UC65i3Fyq91uiUkIS0i5GLNQ","kind":"tv"},{"i":10,"name":"الإخبارية","cat":"أخبار","vid":"iw0YDBYgaUU","ch":"UCV01ajGl6nt09h40iDoHDNg","kind":"tv"},{"i":11,"name":"رؤيا","cat":"أخبار","vid":"A1cZxijueg4","ch":"UCsDQbVxQjBuFOa98vxRlbVQ","kind":"tv"},{"i":12,"name":"المؤسس عثمان","cat":"دراما","vid":"Wt_lEPRI3sw","ch":"UCbBKamm-NPxA7p3XrYwr8aQ","kind":"tv"},{"i":13,"name":"إخوتي","cat":"دراما","vid":"lauL4nR__Q4","ch":"UC0BkmSnNP27tXmTPbnlnLew","kind":"tv"},{"i":14,"name":"وطنية دراما","cat":"دراما","vid":"gykVPV7Ww3k","ch":"UCvoCty6GhJo17noVVkwTFYQ","kind":"tv"},{"i":15,"name":"Warner Bros","cat":"أفلام","vid":"LvHOXVyscWo","ch":"UCgKkNPU2Ib7_TcyAl8M2S-w","kind":"tv"},{"i":16,"name":"بيبي باص عربي","cat":"أطفال","vid":"M9LgpvgJW74","ch":"UCHnhz7XCP6Zx6l22npF-yWA","kind":"tv"},{"i":17,"name":"ليا تشا تشا","cat":"أطفال","vid":"fLYrVGrCj5s","ch":"UCsS8NSHvp7euRZOQMTAtvGg","kind":"tv"},{"i":18,"name":"الرياضية المغربية","cat":"رياضة","vid":"","ch":"UCRN5ho3UGhUi7ZCBe2G2f2w","kind":"tv","note":"بتفتح وقت الماتشات","ext":"https://www.youtube.com/channel/UCRN5ho3UGhUi7ZCBe2G2f2w/live"},{"i":19,"name":"قناة القرآن الكريم","cat":"قرآن","vid":"IsJTAdC3-Jw","ch":"UCos52azQNBgW63_9uDJoPDA","kind":"tv"},{"i":20,"name":"CNBC عربية","cat":"اقتصاد","vid":"OLbqCS3OrPM","ch":"UCsHdPPJXT-yKVTLGkn3DSvQ","kind":"tv"},{"i":21,"name":"الشرق بلومبرغ","cat":"اقتصاد","vid":"f6VpkfV7m4Y","ch":"UCRJUVYt9gjg8MnlGacySUdg","kind":"tv"},{"i":22,"name":"العربية Business","cat":"اقتصاد","vid":"27TJ45U-HJ8","ch":"UC0mthbFRIm_uYkkzMX09sJw","kind":"tv"},{"i":23,"name":"BBC عربي","cat":"عالمي","vid":"O1pGmVtj2Y8","ch":"UCelk6aHijZq-GJBBB9YpReA","kind":"tv"},{"i":24,"name":"DW عربية","cat":"عالمي","vid":"AGkp2AL8e7o","ch":"UC30ditU5JI16o5NbFsHde_Q","kind":"tv"},{"i":25,"name":"فرانس 24","cat":"عالمي","vid":"93g513Uth98","ch":"UCdTyuXgmJkG_O8_75eqej-w","kind":"tv"}],"radio":[{"i":26,"name":"مونت كارلو الدولية","cat":"راديو","vid":"zP95pzO99zw","ch":"UCzyAonkXMAIi8bp7_05PV-Q","kind":"radio"}],"links":[{"name":"شاهد VIP","sub":"مسلسلات وأفلام ورياضة — اشتراك من شاهد","url":"https://shahid.mbc.net","ic":"▶"},{"name":"نتفليكس","sub":"أفلام ومسلسلات — اشتراك من نتفليكس","url":"https://www.netflix.com","ic":"N"},{"name":"OSN+","sub":"أفلام ومسلسلات — اشتراك من OSN","url":"https://www.osnplus.com","ic":"O"},{"name":"TOD","sub":"رياضة وأفلام — اشتراك من TOD","url":"https://www.tod.tv","ic":"T"},{"name":"يوتيوب","sub":"القنوات الرسمية على يوتيوب","url":"https://www.youtube.com","ic":"Y"}]};
+const DATA = {"channels":[{"i":0,"name":"القاهرة الإخبارية","cat":"أخبار","vid":"6dcQ5sh99YQ","ch":"UCktyejXTxWaKfrgp1Oq7CMQ","kind":"tv"},{"i":1,"name":"القاهرة والناس","cat":"أخبار","vid":"RBYbt3n9Zs8","ch":"UCzWdc0aUo0IDk5ysLrt04hw","kind":"tv"},{"i":2,"name":"الجزيرة","cat":"أخبار","vid":"FelGGahCbS8","ch":"UCfiwzLy-8yKzIbsmZTzxDgw","kind":"tv"},{"i":3,"name":"الجزيرة مباشر","cat":"أخبار","vid":"N8xxOD0nT1Y","ch":"UCfiwzLy-8yKzIbsmZTzxDgw","kind":"tv","hls":"https://live-hls-web-ajm.getaj.net/AJM/index.m3u8"},{"i":4,"name":"العربية","cat":"أخبار","vid":"n7eQejkXbnM","ch":"UCahpxixMCwoANAftn6IxkTg","kind":"tv","hls":"https://live.alarabiya.net/alarabiapublish/alarabiya.smil/playlist.m3u8"},{"i":5,"name":"الحدث","cat":"أخبار","vid":"au8t81S0tag","ch":"UCrj5BGAhtWxDfqbza9T9hqA","kind":"tv"},{"i":6,"name":"سكاي نيوز عربية","cat":"أخبار","vid":"ppgTP8xQQsM","ch":"UCIJXOvggjKtCagMfxvcCzAA","kind":"tv","hls":"https://stream.skynewsarabia.com/hls/sna.m3u8"},{"i":7,"name":"الميادين مباشر","cat":"أخبار","vid":"oIuWBQeglfs","ch":"UCO-kV7ZFOiKwcP2U0h4aEbA","kind":"tv"},{"i":8,"name":"الغد","cat":"أخبار","vid":"znJ65fwxiFI","ch":"UCH4UNKBHSNwstan99YDoCVg","kind":"tv"},{"i":9,"name":"العربي","cat":"أخبار","vid":"WwlejPAe7tY","ch":"UC65i3Fyq91uiUkIS0i5GLNQ","kind":"tv"},{"i":10,"name":"الإخبارية","cat":"أخبار","vid":"iw0YDBYgaUU","ch":"UCV01ajGl6nt09h40iDoHDNg","kind":"tv"},{"i":11,"name":"رؤيا","cat":"أخبار","vid":"A1cZxijueg4","ch":"UCsDQbVxQjBuFOa98vxRlbVQ","kind":"tv"},{"i":12,"name":"المؤسس عثمان","cat":"دراما","vid":"Wt_lEPRI3sw","ch":"UCbBKamm-NPxA7p3XrYwr8aQ","kind":"tv"},{"i":13,"name":"إخوتي","cat":"دراما","vid":"lauL4nR__Q4","ch":"UC0BkmSnNP27tXmTPbnlnLew","kind":"tv"},{"i":14,"name":"وطنية دراما","cat":"دراما","vid":"gykVPV7Ww3k","ch":"UCvoCty6GhJo17noVVkwTFYQ","kind":"tv"},{"i":15,"name":"Warner Bros","cat":"أفلام","vid":"2JdYr_l-twc","ch":"UCgKkNPU2Ib7_TcyAl8M2S-w","kind":"tv"},{"i":16,"name":"بيبي باص عربي","cat":"أطفال","vid":"M9LgpvgJW74","ch":"UCHnhz7XCP6Zx6l22npF-yWA","kind":"tv"},{"i":17,"name":"ليا تشا تشا","cat":"أطفال","vid":"fLYrVGrCj5s","ch":"UCsS8NSHvp7euRZOQMTAtvGg","kind":"tv"},{"i":18,"name":"الرياضية المغربية","cat":"رياضة","vid":"","ch":"UCRN5ho3UGhUi7ZCBe2G2f2w","kind":"tv","note":"بتفتح وقت الماتشات","ext":"https://www.youtube.com/channel/UCRN5ho3UGhUi7ZCBe2G2f2w/live"},{"i":19,"name":"قناة القرآن الكريم","cat":"قرآن","vid":"IsJTAdC3-Jw","ch":"UCos52azQNBgW63_9uDJoPDA","kind":"tv"},{"i":20,"name":"CNBC عربية","cat":"اقتصاد","vid":"OLbqCS3OrPM","ch":"UCsHdPPJXT-yKVTLGkn3DSvQ","kind":"tv"},{"i":21,"name":"الشرق بلومبرغ","cat":"اقتصاد","vid":"f6VpkfV7m4Y","ch":"UCRJUVYt9gjg8MnlGacySUdg","kind":"tv"},{"i":22,"name":"العربية Business","cat":"اقتصاد","vid":"27TJ45U-HJ8","ch":"UC0mthbFRIm_uYkkzMX09sJw","kind":"tv"},{"i":23,"name":"BBC عربي","cat":"عالمي","vid":"O1pGmVtj2Y8","ch":"UCelk6aHijZq-GJBBB9YpReA","kind":"tv"},{"i":24,"name":"DW عربية","cat":"عالمي","vid":"AGkp2AL8e7o","ch":"UC30ditU5JI16o5NbFsHde_Q","kind":"tv","hls":"https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8"},{"i":25,"name":"فرانس 24","cat":"عالمي","vid":"93g513Uth98","ch":"UCdTyuXgmJkG_O8_75eqej-w","kind":"tv","hls":"https://static.france24.com/live/F24_AR_HI_HLS/live_web.m3u8"}],"radio":[{"i":26,"name":"مونت كارلو الدولية","cat":"راديو","vid":"zP95pzO99zw","ch":"UCzyAonkXMAIi8bp7_05PV-Q","kind":"radio"}],"links":[{"name":"شاهد VIP","sub":"مسلسلات وأفلام ورياضة — اشتراك من شاهد","url":"https://shahid.mbc.net","ic":"▶","g":"paid"},{"name":"نتفليكس","sub":"أفلام ومسلسلات — اشتراك من نتفليكس","url":"https://www.netflix.com","ic":"N","g":"paid"},{"name":"OSN+","sub":"أفلام ومسلسلات — اشتراك من OSN","url":"https://www.osnplus.com","ic":"O","g":"paid"},{"name":"TOD","sub":"رياضة وأفلام — اشتراك من TOD","url":"https://www.tod.tv","ic":"T","g":"paid"},{"name":"يوتيوب","sub":"القنوات الرسمية والبث المباشر المجاني","url":"https://www.youtube.com","ic":"Y","g":"free"},{"name":"شاهد المجاني","sub":"مسلسلات وأفلام مجانية على شاهد","url":"https://shahid.mbc.net/ar/free","ic":"ش","g":"free"},{"name":"دايلي موشن","sub":"فيديوهات وبث مباشر مجاني","url":"https://www.dailymotion.com","ic":"d","g":"free"},{"name":"فيميو","sub":"فيديوهات مجانية","url":"https://vimeo.com","ic":"V","g":"free"},{"name":"تويتش","sub":"بث مباشر مجاني للألعاب والرياضة","url":"https://www.twitch.tv","ic":"T","g":"free"},{"name":"الجزيرة","sub":"البث المباشر من موقع الجزيرة","url":"https://www.aljazeera.net/live","ic":"ج","g":"free"},{"name":"DW عربية","sub":"البث المباشر من موقع DW","url":"https://www.dw.com/ar/live-tv/channel-arabic","ic":"D","g":"free"},{"name":"فرانس 24","sub":"البث المباشر من موقع فرانس 24","url":"https://www.france24.com/ar/live","ic":"F","g":"free"},{"name":"سكاي نيوز عربية","sub":"البث المباشر من موقع سكاي نيوز","url":"https://www.skynewsarabia.com/live","ic":"S","g":"free"}]};
 const LOGOS = {};
 (function () {
   var nodes = document.querySelectorAll('#sections .card, #radios .card');
@@ -444,20 +484,214 @@ function renderRadio() {
 function renderLinks() {
   const box = $('links');
   const wrap = el('div', 'wrap');
-  DATA.links.forEach((l) => {
-    const a = el('a', 'linkcard');
-    a.href = l.url;
-    a.target = '_blank';
-    a.rel = 'noopener';
-    a.innerHTML = '<div class="ic">' + l.ic + '</div><div class="grow"><div class="lt">' + l.name +
-      '</div><div class="ls">' + l.sub + '</div></div><div class="go">↗</div>';
-    wrap.appendChild(a);
+  [['paid', 'اشتراك مدفوع'], ['free', 'منصات مجانية']].forEach((g) => {
+    const items = DATA.links.filter((l) => (l.g || 'paid') === g[0]);
+    if (!items.length) return;
+    const sec = el('section', 'sec');
+    const head = el('div', 'sechead');
+    head.appendChild(el('h2', null, g[1]));
+    head.appendChild(el('span', 'cnt', String(items.length)));
+    head.appendChild(el('div', 'bar'));
+    sec.appendChild(head);
+    const list = el('div', 'linklist');
+    items.forEach((l) => list.appendChild(linkCard(l)));
+    sec.appendChild(list);
+    wrap.appendChild(sec);
   });
   box.innerHTML = '';
   box.appendChild(wrap);
 }
 
+/* ---------------- اشتراكي (my own m3u, device only) ---------------- */
+function parseM3U(text) {
+  const out = [];
+  const lines = String(text).split(/\r?\n/);
+  let cur = null;
+  for (let i = 0; i < lines.length; i++) {
+    const ln = lines[i].trim();
+    if (!ln) continue;
+    if (ln.indexOf('#EXTINF') === 0) {
+      const name = (ln.split(',').pop() || '').trim();
+      const logo = (ln.match(/tvg-logo="([^"]*)"/) || [])[1] || '';
+      const grp = (ln.match(/group-title="([^"]*)"/) || [])[1] || '';
+      cur = { name: name || 'قناة', logo: logo, group: grp };
+    } else if (ln.charAt(0) !== '#') {
+      if (cur) { cur.url = ln; out.push(cur); cur = null; }
+      else out.push({ name: ln.split('/').pop() || 'قناة', logo: '', group: '', url: ln });
+    }
+  }
+  return out.filter((x) => x.url && /\.m3u8?(\?|$)/i.test(x.url) === true || (x.url && x.url.indexOf('http') === 0));
+}
+function saveSub(list, src) {
+  try { localStorage.setItem('qn.sub', JSON.stringify({ src: src || '', list: list })); } catch (e) {}
+  renderSub(list);
+}
+function renderSub(list) {
+  const box = $('m3uList');
+  const clr = $('m3uClear');
+  if (!box) return;
+  box.innerHTML = '';
+  if (!list || !list.length) { if (clr) clr.hidden = true; return; }
+  if (clr) clr.hidden = false;
+  list.forEach((it, k) => {
+    const b = el('button', null, it.name);
+    b.type = 'button';
+    b.addEventListener('click', () => {
+      play([{ i: 'sub' + k, name: it.name, cat: 'اشتراكي', kind: 'tv', hls: it.url }], 0);
+    });
+    box.appendChild(b);
+  });
+}
+function m3uMsg(t) { const d = $('m3uMsg'); if (!d) return; if (!t) { d.hidden = true; d.textContent = ''; return; } d.hidden = false; d.textContent = t; }
+function loadSubUrl() {
+  const u = ($('m3uUrl').value || '').trim();
+  if (!u) { m3uMsg('حط لينك الـm3u الأول.'); return; }
+  m3uMsg('بنجيب القنوات...');
+  fetch(u, { cache: 'no-store' }).then((r) => r.text()).then((t) => {
+    const list = parseM3U(t);
+    if (!list.length) { m3uMsg('الملف مش فيه قنوات مفهومة.'); return; }
+    m3uMsg('');
+    saveSub(list, u);
+  }).catch(() => {
+    m3uMsg('السيرفر بتاع الاشتراك مش بيسمح للمتصفح يقرأ الملف. نزّل ملف m3u على جهازك واستورده من الزرار اللي تحت.');
+  });
+}
+function loadSubFile(file) {
+  const fr = new FileReader();
+  fr.onload = () => {
+    const list = parseM3U(fr.result);
+    if (!list.length) { m3uMsg('الملف مش فيه قنوات مفهومة.'); return; }
+    m3uMsg('');
+    saveSub(list, 'file');
+  };
+  fr.readAsText(file);
+}
+if ($('m3uLoad')) {
+  $('m3uLoad').addEventListener('click', loadSubUrl);
+  $('m3uFile').addEventListener('change', (e) => { if (e.target.files && e.target.files[0]) loadSubFile(e.target.files[0]); });
+  $('m3uClear').addEventListener('click', () => { try { localStorage.removeItem('qn.sub'); } catch (e) {} $('m3uUrl').value = ''; renderSub([]); m3uMsg(''); });
+  try {
+    const saved = JSON.parse(localStorage.getItem('qn.sub') || 'null');
+    if (saved && saved.list) { $('m3uUrl').value = saved.src === 'file' ? '' : (saved.src || ''); renderSub(saved.list); }
+  } catch (e) {}
+}
+
 /* ---------------- player ---------------- */
+let ytPlayer = null, hlsObj = null, playingNow = false, watchTimer = null, ytState = 0, ytCbs = [];
+
+function clearPlayer() {
+  playingNow = false;
+  if (watchTimer) { clearTimeout(watchTimer); watchTimer = null; }
+  if (ytPlayer) { try { ytPlayer.destroy(); } catch (e) {} ytPlayer = null; }
+  if (hlsObj) { try { hlsObj.destroy(); } catch (e) {} hlsObj = null; }
+  $('frame').innerHTML = '<div class="vfall" id="vFall" hidden><div class="vt" id="vFallTitle">الفيديو مش شغال</div><div class="vs" id="vFallMsg">جرّب تفتح القناة على يوتيوب أو في متصفح كروم.</div><div class="vrow"><a class="pbtn gold" id="vYt" target="_blank" rel="noopener" href="#">افتح على يوتيوب</a><button class="pbtn" id="vChrome">افتح في كروم</button></div></div>';
+  bindFall();
+}
+function bindFall() {
+  const b = $('vChrome');
+  if (b) b.onclick = openInChrome;
+}
+function showFall(title, msg) {
+  const f = $('vFall');
+  if (!f) return;
+  if (title) $('vFallTitle').textContent = title;
+  if (msg) $('vFallMsg').textContent = msg;
+  f.hidden = false;
+}
+function hideFall() { const f = $('vFall'); if (f) f.hidden = true; }
+function ytErr(code) {
+  if (code === 2) return 'الرابط مش مظبوط.';
+  if (code === 5) return 'المتصفح مش قادر يشغّل الفيديو ده.';
+  if (code === 100) return 'الفيديو مش موجود أو اتشال من يوتيوب.';
+  if (code === 101 || code === 150) return 'صاحب القناة مانع تشغيل الفيديو جوه مواقع تانية.';
+  return 'المتصفح مش قادر يشغّل الفيديو.';
+}
+function openInChrome() {
+  const url = shareUrl();
+  if (navigator.share) { navigator.share({ url: url }).catch(() => {}); return; }
+  location.href = 'intent://' + url.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end';
+}
+function shareUrl() { return location.href.split('#')[0]; }
+function loadYT(cb) {
+  if (window.YT && window.YT.Player) { cb(true); return; }
+  if (ytState === 3) { cb(false); return; }
+  ytCbs.push(cb);
+  if (ytState === 1) return;
+  ytState = 1;
+  window.onYouTubeIframeAPIReady = () => { ytState = 2; const q = ytCbs; ytCbs = []; q.forEach((f) => f(true)); };
+  const sc = document.createElement('script');
+  sc.src = 'https://www.youtube.com/iframe_api';
+  sc.onerror = () => { ytState = 3; const q = ytCbs; ytCbs = []; q.forEach((f) => f(false)); };
+  document.head.appendChild(sc);
+  setTimeout(() => { if (ytState === 1) { ytState = 3; const q = ytCbs; ytCbs = []; q.forEach((f) => f(false)); } }, 6000);
+}
+function loadHls(cb) {
+  if (window.Hls) { cb(true); return; }
+  const sc = document.createElement('script');
+  sc.src = 'https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js';
+  sc.onload = () => cb(!!window.Hls);
+  sc.onerror = () => cb(false);
+  document.head.appendChild(sc);
+  setTimeout(() => { if (!window.Hls) cb(false); }, 9000);
+}
+function startYouTube(c) {
+  const box = $('frame');
+  const yt = $('vYt');
+  if (yt) { yt.href = 'https://www.youtube.com/watch?v=' + c.vid; yt.hidden = false; }
+  const plain = () => {
+    box.insertAdjacentHTML('afterbegin', '<iframe src="https://www.youtube.com/embed/' + c.vid +
+      '?autoplay=1&playsinline=1&rel=0&modestbranding=1&fs=1&iv_load_policy=3&color=white" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe>');
+  };
+  loadYT((ok) => {
+    if (!current || current.list[current.idx] !== c) return;
+    if (!ok) {
+      plain();
+      showFall('بنحاول نشغّل الفيديو', 'لو الفيديو مش ظاهر، افتحه على يوتيوب أو في كروم.');
+      return;
+    }
+    box.insertAdjacentHTML('afterbegin', '<div id="ytHost" style="position:absolute;inset:0"></div>');
+    try {
+      ytPlayer = new YT.Player('ytHost', {
+        videoId: c.vid,
+        playerVars: { autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1, fs: 1, iv_load_policy: 3, origin: location.origin },
+        events: {
+          onReady: (e) => { try { e.target.playVideo(); } catch (err) {} },
+          onStateChange: (e) => { if (e.data === 1 || e.data === 3) { playingNow = true; hideFall(); } },
+          onError: (e) => showFall('الفيديو مش شغال', ytErr(e.data))
+        }
+      });
+    } catch (err) { plain(); }
+    if (watchTimer) clearTimeout(watchTimer);
+    watchTimer = setTimeout(() => {
+      if (!playingNow) showFall('الفيديو مش شغال', 'المتصفح مش قادر يشغّل البث ده. جرّب تفتحه على يوتيوب أو في كروم.');
+    }, 8000);
+  });
+}
+function startHLS(c) {
+  const box = $('frame');
+  const yt = $('vYt');
+  if (yt) { yt.hidden = !c.vid; if (c.vid) yt.href = 'https://www.youtube.com/watch?v=' + c.vid; }
+  box.insertAdjacentHTML('afterbegin', '<video id="hlsV" playsinline autoplay controls style="position:absolute;inset:0;width:100%;height:100%;background:#000"></video>');
+  const v = document.getElementById('hlsV');
+  const fail = (m) => showFall('البث مش شغال', m || 'القناة مش راضية تشتغل على الشبكة دي. جرّب يوتيوب أو افتحها من موقعها.');
+  v.addEventListener('playing', () => { playingNow = true; hideFall(); });
+  v.addEventListener('error', () => fail());
+  if (v.canPlayType('application/vnd.apple.mpegurl')) {
+    v.src = c.hls;
+    v.play().catch(() => {});
+  } else {
+    loadHls((ok) => {
+      if (!ok) { fail('مش قادر أحمّل مشغل البث.'); return; }
+      hlsObj = new Hls({ enableWorker: true });
+      hlsObj.loadSource(c.hls);
+      hlsObj.attachMedia(v);
+      hlsObj.on(Hls.Events.MANIFEST_PARSED, () => { v.play().catch(() => {}); });
+      hlsObj.on(Hls.Events.ERROR, (ev, d) => { if (d && d.fatal) fail(); });
+    });
+  }
+  if (watchTimer) clearTimeout(watchTimer);
+  watchTimer = setTimeout(() => { if (!playingNow) fail(); }, 12000);
+}
 function play(list, idx) {
   const c = list[idx];
   if (!c) return;
@@ -469,14 +703,8 @@ function play(list, idx) {
   $('pLogo').src = imgSrc(c);
   $('pTitle').textContent = c.name + ' · ' + (c.cat || '');
   $('pHint').textContent = c.note ? 'قناة رسمية — ' + c.note : 'بث رسمي مجاني من يوتيوب';
-  let src;
-  if (c.chonly) {
-    src = 'https://www.youtube.com/embed/live_stream?channel=' + c.ch + '&autoplay=1&playsinline=1&rel=0';
-  } else {
-    src = 'https://www.youtube.com/embed/' + c.vid +
-      '?autoplay=1&playsinline=1&rel=0&modestbranding=1&fs=1&iv_load_policy=3&color=white';
-  }
-  $('frame').innerHTML = '<iframe src="' + src + '" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+  clearPlayer();
+  if (c.hls) startHLS(c); else if (c.vid) startYouTube(c);
   renderOthers(c);
   if (party.role) { if (party.role === 'host') partySend({ k: 'ch', id: c.i }); updateRoomNow(c); }
   if ($('shareInput') && party.code) $('shareInput').value = shareLink();
@@ -501,6 +729,7 @@ function renderOthers(c) {
 }
 function closePlayer() {
   closeDrawer();
+  clearPlayer();
   $('player').hidden = true;
   $('frame').innerHTML = '';
   document.body.style.overflow = '';
@@ -755,6 +984,24 @@ $('backBtn').addEventListener('click', closePlayer);
 $('fsBtn').addEventListener('click', openFullscreen);
 $('q').addEventListener('input', renderTV);
 $('qr').addEventListener('input', renderRadio);
+
+/* ---------------- in-app browser ---------------- */
+(function () {
+  const ua = navigator.userAgent || '';
+  const inApp = /(FBAN|FBAV|FB_IAB|Instagram|Line\/|WhatsApp|MicroMessenger|Snapchat|Pinterest|Twitterbot)/i.test(ua)
+    || (/Android/i.test(ua) && /; wv\)/.test(ua));
+  if (!inApp) return;
+  const b = $('wvBanner');
+  if (!b) return;
+  b.hidden = false;
+  $('wvOpen').addEventListener('click', openInChrome);
+  $('wvCopy').addEventListener('click', () => {
+    const u = shareUrl();
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u);
+    else { const i = document.createElement('input'); i.value = u; document.body.appendChild(i); i.select(); document.execCommand('copy'); i.remove(); }
+    $('wvCopy').textContent = 'اتنسخ';
+  });
+})();
 
 /* ---------------- room inside the player ---------------- */
 function openDrawer() {
