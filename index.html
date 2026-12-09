@@ -214,6 +214,17 @@
     background: rgba(6,10,16,.82); color: #fff; border: 1px solid rgba(255,255,255,.18);
     padding: 8px 14px; border-radius: 999px; font-size: 13px; line-height: 1.5; max-width: 92%;
     text-align: center; pointer-events: none; backdrop-filter: blur(4px); }
+  .filmgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; padding: 0 14px 6px; }
+  .filmcard { display: flex; flex-direction: column; gap: 8px; text-align: right; padding: 8px; font: inherit;
+    border-radius: 14px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+  .filmcard:active { transform: scale(.985); }
+  .filmcard:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .filmcard .fthumb { position: relative; aspect-ratio: 16 / 10; border-radius: 11px; overflow: hidden; background: #0b121a; }
+  .filmcard .fthumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .filmcard .fdur { position: absolute; inset-inline-start: 6px; bottom: 6px; background: rgba(6,10,16,.78);
+    color: #fff; font-size: 10.5px; padding: 2px 7px; border-radius: 999px; }
+  .filmcard .fname { font-size: 13px; font-weight: 700; line-height: 1.35; }
+  .filmcard .fmeta { font-size: 11px; color: var(--dim); }
   .subgrid { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); margin-top: 10px; }
   .subgrid button { font: inherit; font-size: 12.5px; text-align: right; padding: 10px; border-radius: 10px;
     border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
@@ -246,6 +257,15 @@
     </button>
     <button class="tab" role="tab" data-tab="links" aria-selected="false">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 007 0l2-2a5 5 0 00-7-7l-1 1"/><path d="M14 11a5 5 0 00-7 0l-2 2a5 5 0 007 7l1-1"/></svg>لينكات
+    </button>
+    <button class="tab" role="tab" data-tab="filmar" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v16M17 4v16M2 12h20"/></svg>مدبلج عربي
+    </button>
+    <button class="tab" role="tab" data-tab="filmen" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v16M17 4v16M2 12h20"/></svg>مدبلج إنجليزي
+    </button>
+    <button class="tab" role="tab" data-tab="filmtr" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v16M17 4v16M2 12h20"/></svg>مترجم
     </button>
   </nav>
 </header>
@@ -309,6 +329,10 @@
       </div>
     </div>
   </section>
+
+  <section id="view-filmar" hidden><div class="wrap"><section class="sec"><div class="sechead"><h2>مدبلج عربي</h2><span class="cnt">3</span><div class="bar"></div></div><div class="filmgrid"><button class="filmcard" type="button" data-vid="LWW4q0kSUVE" data-name="أساطير أوز: عودة دوروثي" data-cat="مدبلج عربي" data-poster="https://i.ytimg.com/vi/LWW4q0kSUVE/hqdefault.jpg" aria-label="أساطير أوز: عودة دوروثي"><div class="fthumb"><img loading="lazy" decoding="async" src="https://i.ytimg.com/vi/LWW4q0kSUVE/hqdefault.jpg" alt=""><span class="fdur">٨٧ د</span></div><div class="fname">أساطير أوز: عودة دوروثي</div><div class="fmeta">مدبلج عربي</div></button><button class="filmcard" type="button" data-vid="W-zBnzhM3pg" data-name="كيكو ريكي: أسطورة التنين الذهبي" data-cat="مدبلج عربي" data-poster="https://i.ytimg.com/vi/W-zBnzhM3pg/hqdefault.jpg" aria-label="كيكو ريكي: أسطورة التنين الذهبي"><div class="fthumb"><img loading="lazy" decoding="async" src="https://i.ytimg.com/vi/W-zBnzhM3pg/hqdefault.jpg" alt=""><span class="fdur">٧٢ د</span></div><div class="fname">كيكو ريكي: أسطورة التنين الذهبي</div><div class="fmeta">مدبلج عربي</div></button><button class="filmcard" type="button" data-vid="abwGHncRF-g" data-name="مملكة الفئران" data-cat="مدبلج عربي" data-poster="https://i.ytimg.com/vi/abwGHncRF-g/hqdefault.jpg" aria-label="مملكة الفئران"><div class="fthumb"><img loading="lazy" decoding="async" src="https://i.ytimg.com/vi/abwGHncRF-g/hqdefault.jpg" alt=""><span class="fdur">٨٤ د</span></div><div class="fname">مملكة الفئران</div><div class="fmeta">مدبلج عربي</div></button></div></section></div></section>
+  <section id="view-filmen" hidden><div class="wrap"><section class="sec"><div class="sechead"><h2>مدبلج إنجليزي</h2><span class="cnt">1</span><div class="bar"></div></div><div class="filmgrid"><button class="filmcard" type="button" data-vid="XxnWa9ce5TA" data-name="Goat Story — أساطير براغ القديمة" data-cat="مدبلج إنجليزي" data-poster="https://i.ytimg.com/vi/XxnWa9ce5TA/hqdefault.jpg" aria-label="Goat Story — أساطير براغ القديمة"><div class="fthumb"><img loading="lazy" decoding="async" src="https://i.ytimg.com/vi/XxnWa9ce5TA/hqdefault.jpg" alt=""><span class="fdur">٨٢ د</span></div><div class="fname">Goat Story — أساطير براغ القديمة</div><div class="fmeta">مدبلج إنجليزي</div></button></div></section></div></section>
+  <section id="view-filmtr" hidden><div class="wrap"><section class="sec"><div class="sechead"><h2>مترجم</h2><span class="cnt">10</span><div class="bar"></div></div><div class="filmgrid"><button class="filmcard" type="button" data-vid="BuKdvNfBXnQ" data-name="جزيرة الثعابين" data-cat="مترجم" data-poster="https://i.ytimg.com/vi/BuKdvNfBXnQ/hqdefault.jpg" aria-label="جزيرة الثعابين"><div class="fthumb"><img loading="lazy" decoding="async" src="https://i.ytimg.com/vi/BuKdvNfBXnQ/hqdefault.jpg" alt=""><span class="fdur">٩١ د</span></div><div class="fname">جزيرة الثعابين</div><div class="fmeta">مترجم</div></button><button class="filmcard" type="button" data-vid="D812pDqQN1k" data-name="الفتاة الثعبان" data-cat="مترجم" data-poster="https://i.ytimg.com/vi/D812pDqQN1k/hqdefault.jpg" aria-label="الفتاة الثعبان"><div class="fthumb"><img loading="lazy" decoding="async" src="https://i.ytimg.com/vi/D812pDqQN1k/hqdefault.jpg" alt=""><span class="fdur">٧٥ د</span></div><div class="fname">الفتاة الثعبان</div><div class="fmeta">مترجم</div></button><button class="filmcard" type="button" data-vid="xdw4scJMyA8" data-name="جزيرة التماسيح" data-cat="مترجم" data-poster="https://i.ytimg.com/vi/xdw4scJMyA8/hqdefault.jpg" aria-label="جزيرة التماسيح"><div class="fthumb"><img loading="lazy" decoding="async" src="https://i.ytimg.com/vi/xdw4scJMyA8/hqdefault.jpg" alt=""><span class="fdur">٨٧ د</span></div><div class="fname">جزيرة التماسيح</div><div class="fmeta">مترجم</div></button><button class="filmcard" type="button" data-vid="wixF7ONKADA" data-name="الأخطبوط القرش" data-cat="مترجم" data-poster="https://i.ytimg.com/vi/wixF7ONKADA/hqdefault.jpg" aria-label="الأخطبوط القرش"><div class="fthumb"><img loading="lazy" decoding="async" src="https://i.ytimg.com/vi/wixF7ONKADA/hqdefault.jpg" alt=""><span class="fdur">٨٠ د</span></div><div class="fname">الأخطبوط القرش</div><div class="fmeta">مترجم</div></button><button class="filmcard" type="button" data-vid="JmEb_GvB328" data-name="قلب المستقبل: ثورة الوحوش" data-cat="مترجم" data-poster="https://i.ytimg.com/vi/JmEb_GvB328/hqdefault.jpg" aria-label="قلب المستقبل: ثورة الوحوش"><div class="fthumb"><img loading="lazy" decoding="async" src="https://i.ytimg.com/vi/JmEb_GvB328/hqdefault.jpg" alt=""><span class="fdur">٧٢ د</span></div><div class="fname">قلب المستقبل: ثورة الوحوش</div><div class="fmeta">مترجم</div></button><button class="filmcard" type="button" data-vid="A9hRNVbjzdk" data-name="مطاردة قاتلة" data-cat="مترجم" data-poster="https://i.ytimg.com/vi/A9hRNVbjzdk/hqdefault.jpg" aria-label="مطاردة قاتلة"><div class="fthumb"><img loading="lazy" decoding="async" src="https://i.ytimg.com/vi/A9hRNVbjzdk/hqdefault.jpg" alt=""><span class="fdur">٨٧ د</span></div><div class="fname">مطاردة قاتلة</div><div class="fmeta">مترجم</div></button><button class="filmcard" type="button" data-vid="kGOk2YJcahU" data-name="نبوءة النار" data-cat="مترجم" data-poster="https://i.ytimg.com/vi/kGOk2YJcahU/hqdefault.jpg" aria-label="نبوءة النار"><div class="fthumb"><img loading="lazy" decoding="async" src="https://i.ytimg.com/vi/kGOk2YJcahU/hqdefault.jpg" alt=""><span class="fdur">٨٤ د</span></div><div class="fname">نبوءة النار</div><div class="fmeta">مترجم</div></button><button class="filmcard" type="button" data-vid="oXbOMCmz4nA" data-name="السمكة العملاقة" data-cat="مترجم" data-poster="https://i.ytimg.com/vi/oXbOMCmz4nA/hqdefault.jpg" aria-label="السمكة العملاقة"><div class="fthumb"><img loading="lazy" decoding="async" src="https://i.ytimg.com/vi/oXbOMCmz4nA/hqdefault.jpg" alt=""><span class="fdur">٨٤ د</span></div><div class="fname">السمكة العملاقة</div><div class="fmeta">مترجم</div></button><button class="filmcard" type="button" data-vid="BFI4ZgygxOE" data-name="كنز الهاوية: لعنة الجزيرة" data-cat="مترجم" data-poster="https://i.ytimg.com/vi/BFI4ZgygxOE/hqdefault.jpg" aria-label="كنز الهاوية: لعنة الجزيرة"><div class="fthumb"><img loading="lazy" decoding="async" src="https://i.ytimg.com/vi/BFI4ZgygxOE/hqdefault.jpg" alt=""><span class="fdur">٨٤ د</span></div><div class="fname">كنز الهاوية: لعنة الجزيرة</div><div class="fmeta">مترجم</div></button><button class="filmcard" type="button" data-vid="q0bvW5BhvYs" data-name="وحش بركة التنين" data-cat="مترجم" data-poster="https://i.ytimg.com/vi/q0bvW5BhvYs/hqdefault.jpg" aria-label="وحش بركة التنين"><div class="fthumb"><img loading="lazy" decoding="async" src="https://i.ytimg.com/vi/q0bvW5BhvYs/hqdefault.jpg" alt=""><span class="fdur">٨٧ د</span></div><div class="fname">وحش بركة التنين</div><div class="fmeta">مترجم</div></button></div></section></div></section>
 
   <section id="view-links" hidden>
     <div class="roomwrap">
@@ -379,7 +403,7 @@ const LOGOS = {};
 function ini(n) { return (n || '?').trim().charAt(0); }
 function imgSrc(it) { return it.logo || LOGOS[String(it.i)] || ''; }
 const SECTIONS = ["أخبار", "دراما", "أفلام", "رياضة", "أطفال", "قرآن", "اقتصاد", "عالمي", "بالإنجليزي"];
-const TABS = ['tv','radio','live','links'];
+const TABS = ['tv','radio','live','links','filmar','filmen','filmtr'];
 const $ = (id) => document.getElementById(id);
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -773,12 +797,24 @@ function openFullscreen() {
 function setTab(t) {
   activeTab = t;
   TABS.forEach((x) => { $('view-' + x).hidden = x !== t; });
-  document.querySelectorAll('.tab').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === t ? 'true' : 'false'));
+  document.querySelectorAll('.tab').forEach((b) => {
+    const on = b.dataset.tab === t;
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+    if (on && b.scrollIntoView) { try { b.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) {} }
+  });
   if (t === 'tv') renderTV();
   if (t === 'radio') renderRadio();
   if (t === 'links') renderLinks();
 }
 document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
+document.addEventListener('click', (e) => {
+  const c = e.target && e.target.closest ? e.target.closest('.filmcard') : null;
+  if (!c) return;
+  const vid = c.getAttribute('data-vid');
+  if (!vid) return;
+  play([{ i: 'film-' + vid, name: c.getAttribute('data-name') || 'فيلم', cat: c.getAttribute('data-cat') || '',
+          kind: 'tv', vid: vid, logo: c.getAttribute('data-poster') || '' }], 0);
+});
 $('roomBtn').addEventListener('click', () => setTab('live'));
 
 /* ---------------- watch party ---------------- */
