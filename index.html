@@ -310,12 +310,12 @@
     <div class="roomwrap">
       <div class="panel" id="mySubPanel">
         <h3>اشتراكي</h3>
-        <p>حط لينك الـm3u بتاع اشتراكك، أو استورد ملف m3u من جهازك. اللينك والقنوات بيتخزنوا على جهازك بس، ومش بيتبعتوا لأي سيرفر عندنا.</p>
+        <p>حط لينك الـm3u بتاع اشتراكك، أو استورد ملف m3u من جهازك. القنوات بتشتغل على طول، بس مش بتتحفظ على الجهاز: أول ما تعمل ريفريش للصفحة هتحتاج تضيفها تاني، عشان لينك الاشتراك فيه بيانات حسابك ومينفعش يفضل مخزّن.</p>
         <div class="field"><input id="m3uUrl" placeholder="https://example.com/playlist.m3u" dir="ltr" autocomplete="off"><button class="btn" id="m3uLoad">حمّل</button></div>
         <div class="field" style="margin-top:8px"><input id="m3uFile" type="file" accept=".m3u,.m3u8,text/plain"></div>
         <div class="vmsg" id="m3uMsg" hidden></div>
         <div class="subgrid" id="m3uList"></div>
-        <button class="btn" id="m3uClear" style="margin-top:10px" hidden>امسح الاشتراك من الجهاز</button>
+        <button class="btn" id="m3uClear" style="margin-top:10px" hidden>اقفل القنوات المستوردة</button>
       </div>
       <div class="panel">
         <h3>عندي اشتراك</h3>
@@ -524,8 +524,8 @@ function parseM3U(text) {
 }
 let subSrcMemory = '';
 function saveSub(list, src) {
-  subSrcMemory = src || '';
-  try { localStorage.setItem('qn.sub', JSON.stringify({ list: list })); } catch (e) {}
+  subSrcMemory = '';
+  try { localStorage.removeItem('qn.sub'); } catch (e) {}
   renderSub(list);
 }
 function renderSub(list) {
@@ -553,8 +553,8 @@ function loadSubUrl() {
   fetch(u, { cache: 'no-store' }).then((r) => r.text()).then((t) => {
     const list = parseM3U(t);
     if (!list.length) { m3uMsg('الملف مش فيه قنوات مفهومة.'); return; }
-    m3uMsg('');
     saveSub(list, u);
+    m3uMsg('القنوات جاهزة. مش بتتحفظ على الجهاز: لو عملت ريفريش هتحتاج تضيف الملف تاني، عشان لينك الاشتراك فيه بيانات حسابك.');
   }).catch(() => {
     m3uMsg('السيرفر بتاع الاشتراك مش بيسمح للمتصفح يقرأ الملف. نزّل ملف m3u على جهازك واستورده من الزرار اللي تحت.');
   });
@@ -564,8 +564,8 @@ function loadSubFile(file) {
   fr.onload = () => {
     const list = parseM3U(fr.result);
     if (!list.length) { m3uMsg('الملف مش فيه قنوات مفهومة.'); return; }
-    m3uMsg('');
     saveSub(list, 'file');
+    m3uMsg('القنوات جاهزة. مش بتتحفظ على الجهاز: لو عملت ريفريش هتحتاج تضيف الملف تاني.');
   };
   fr.readAsText(file);
 }
@@ -574,8 +574,8 @@ if ($('m3uLoad')) {
   $('m3uFile').addEventListener('change', (e) => { if (e.target.files && e.target.files[0]) loadSubFile(e.target.files[0]); });
   $('m3uClear').addEventListener('click', () => { try { localStorage.removeItem('qn.sub'); } catch (e) {} $('m3uUrl').value = ''; renderSub([]); m3uMsg(''); });
   try {
-    const saved = JSON.parse(localStorage.getItem('qn.sub') || 'null');
-    if (saved && saved.list) { $('m3uUrl').value = subSrcMemory; renderSub(saved.list); }
+    // older builds saved the imported playlist and its stream URLs on the device: remove it for good
+    if (localStorage.getItem('qn.sub') !== null) localStorage.removeItem('qn.sub');
   } catch (e) {}
 }
 
